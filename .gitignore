@@ -1,0 +1,47 @@
+# UE5 项目标准.gitignore
+
+# 编译生成文件
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+
+# 项目文件
+*.sln
+*.vcxproj
+*.vcxproj.filters
+
+# 平台特定文件
+Build/
+
+# 日志文件
+*.log
+
+# 临时文件
+*.tmp
+*.temp
+
+# 备份文件
+*.backup
+*.bak
+
+# 个人设置文件（不提交）
+*.user
+*.suo
+*.userosscache
+
+# IDE文件
+.vs/
+.idea/
+*.swp
+*.swo
+
+# UnLua相关
+Script/
+Lua/
+*.lua
+
+# 但保留重要配置文件
+!Config/
+!*.ini
+!Source/
