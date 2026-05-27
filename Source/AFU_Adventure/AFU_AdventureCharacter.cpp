@@ -12,8 +12,14 @@
 #include "InputActionValue.h"
 #include "AFU_Adventure.h"
 
+DEFINE_LOG_CATEGORY(LogTemplateCharacter);
+
 AAFU_AdventureCharacter::AAFU_AdventureCharacter()
 {
+	// ========== 生命周期日志：Constructor ==========
+	UE_LOG(LogTemplateCharacter, Warning, TEXT("[Lifecycle] %s::Constructor called (CDO: %s)"),
+		*GetClass()->GetName(), HasAnyFlags(RF_ClassDefaultObject) ? TEXT("YES") : TEXT("NO"));
+
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
 		
@@ -49,6 +55,42 @@ AAFU_AdventureCharacter::AAFU_AdventureCharacter()
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 }
+
+//////////////////////////////////////////////////////////////////////////
+// Lifecycle Functions
+
+void AAFU_AdventureCharacter::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	UE_LOG(LogTemplateCharacter, Warning, TEXT("[Lifecycle] %s::PostInitializeComponents called"), *GetName());
+}
+
+void AAFU_AdventureCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	UE_LOG(LogTemplateCharacter, Warning, TEXT("[Lifecycle] %s::BeginPlay called"), *GetName());
+}
+
+void AAFU_AdventureCharacter::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	// 只打印一次，避免刷屏
+	static bool bTickLogged = false;
+	if (!bTickLogged)
+	{
+		UE_LOG(LogTemplateCharacter, Warning, TEXT("[Lifecycle] %s::Tick called (first frame, DeltaTime=%.4f)"), *GetName(), DeltaTime);
+		bTickLogged = true;
+	}
+}
+
+void AAFU_AdventureCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	UE_LOG(LogTemplateCharacter, Warning, TEXT("[Lifecycle] %s::EndPlay called (Reason: %d)"), *GetName(), (int32)EndPlayReason);
+	Super::EndPlay(EndPlayReason);
+}
+
+//////////////////////////////////////////////////////////////////////////
+// Input
 
 void AAFU_AdventureCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
