@@ -13,8 +13,8 @@
 | 1.1 | 类关系总览 | ✅ | 2026-05-23 | 理论学习+深度技术问题解答完成 |
 | 1.2 | Actor 生命周期 | ✅ | 2026-05-27 | 混合学习+C++强化+日志验证通过 |
 | 1.3 | GameMode 与 GameState | ✅ | 2026-05-27 | 理论+实战代码+网络同步（属性复制/RepNotify/三种RPC）验证通过 |
-| 1.4 | Controller 与 Pawn | 🔄 | - | Enhanced Input系统实战（IA/IMC配置、PlayerController绑定输入、Ready逻辑）进行中 |
-| 1.5 | PlayerState | ⬜ | - | |
+| 1.4 | Controller 与 Pawn | ✅ | 2026-05-25 | Enhanced Input实战 + Possess机制深入 + 输入路由链 完成 |
+| 1.5 | PlayerState | ✅ | 2026-05-25 | 生命周期、数据归属、网络同步条件、修改权限、断线重连、观战系统 完成 |
 | 1.6 | Component 系统 | ⬜ | - | |
 | 1.7 | Subsystem | ⬜ | - | |
 | 1.8 | 实战练习（休闲RPG游戏） | ⬜ | - | UE5.6.1环境已安装 |
@@ -129,6 +129,20 @@
 - 下周计划：
   - 继续 Controller 与 Pawn 理论深入（Possess 机制、输入路由）
   - 开始 PlayerState 学习
+
+### Week 4（2026-05-28 ~ ）
+- 学习内容：
+  - ✅ Possess 机制深入（完整调用链、网络 Owner 链、时序坑、多 Pawn 切换）
+  - ✅ 输入路由链（InputComponent 优先级栈、Mapping Context 优先级、InputMode、SetupPlayerInputComponent 执行端、网络流向、Trigger 类型）
+  - ✅ PlayerState 深入（生命周期、数据归属对照表、复制条件 COND_OwnerOnly 等、修改权限、断线重连复用、观战系统处理）
+- 遇到的问题：
+  - 需注意 InputMode（UIOnly vs GameAndUI）是 UI 拦截输入的根本原因
+  - SetupPlayerInputComponent 只在 IsLocallyControlled 端执行
+  - PlayerState 访问路径是 Pawn→Controller→PS，不是 Pawn 直接绑定 PS
+- 下周计划：
+  - Component 系统
+  - Subsystem
+  - 实战练习
 
 ---
 
