@@ -15,9 +15,9 @@
 | 1.3 | GameMode 与 GameState | ✅ | 2026-05-27 | 理论+实战代码+网络同步（属性复制/RepNotify/三种RPC）验证通过 |
 | 1.4 | Controller 与 Pawn | ✅ | 2026-05-25 | Enhanced Input实战 + Possess机制深入 + 输入路由链 完成 |
 | 1.5 | PlayerState | ✅ | 2026-05-25 | 生命周期、数据归属、网络同步条件、修改权限、断线重连、观战系统 完成 |
-| 1.6 | Component 系统 | ⬜ | - | |
-| 1.7 | Subsystem | ⬜ | - | |
-| 1.8 | 实战练习（休闲RPG游戏） | ⬜ | - | UE5.6.1环境已安装 |
+| 1.6 | Component 系统 | ✅ | 2026-05-30 | 继承层级、创建方式、生命周期时序、网络同步、RPC通道、通信模式 |
+| 1.7 | Subsystem | ✅ | 2026-05-30 | 四种类型、生命周期、网络同步模式、双端分流、ShouldCreateSubsystem条件创建 |
+| 1.8 | 实战练习（RPG核心框架搭建） | 🔄 | - | 在 AFU_Adventure 项目中落地所有 Gameplay 框架知识 |
 
 **阶段一验收：**
 - [ ] 能独立画出完整框架图
@@ -135,14 +135,17 @@
   - ✅ Possess 机制深入（完整调用链、网络 Owner 链、时序坑、多 Pawn 切换）
   - ✅ 输入路由链（InputComponent 优先级栈、Mapping Context 优先级、InputMode、SetupPlayerInputComponent 执行端、网络流向、Trigger 类型）
   - ✅ PlayerState 深入（生命周期、数据归属对照表、复制条件 COND_OwnerOnly 等、修改权限、断线重连复用、观战系统处理）
+  - ✅ Component 系统深入（继承层级、静态/动态创建区别、BeginPlay 时序验证、网络复制 SetIsReplicated、RPC 走 OwnerActor 通道、通信模式对比）
+  - ✅ Subsystem 深入（四种类型与生命周期、网络同步借助 Actor、双端分流模式、ShouldCreateSubsystem 条件创建、初始化时序与依赖声明）
 - 遇到的问题：
   - 需注意 InputMode（UIOnly vs GameAndUI）是 UI 拦截输入的根本原因
   - SetupPlayerInputComponent 只在 IsLocallyControlled 端执行
   - PlayerState 访问路径是 Pawn→Controller→PS，不是 Pawn 直接绑定 PS
+  - Component BeginPlay 先于 Actor BeginPlay（之前课上写错，已通过日志验证纠正）
+  - 动态创建 Component 忘记 RegisterComponent 会导致"幽灵状态"
 - 下周计划：
-  - Component 系统
-  - Subsystem
-  - 实战练习
+  - 阶段一实战练习（休闲RPG）
+  - 阶段一验收（框架图 + 自测问题）
 
 ---
 

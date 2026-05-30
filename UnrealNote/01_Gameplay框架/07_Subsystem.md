@@ -102,12 +102,92 @@ QuestSys->AcceptQuest(1001);
               └── 否 → 普通类或 Actor
 ```
 
-## 五、自测问题
+## 五、网络同步与 Subsystem
 
-- [ ] WorldSubsystem 在关卡切换时会怎样？（提示：销毁重建）
-- [ ] 如果一个 Subsystem 依赖另一个 Subsystem 的初始化，怎么处理？
-- [ ] DS 场景下，Subsystem 在服务器和客户端各存在哪些？
-- [ ] 为什么体力系统不适合用 Subsystem？
+### 核心认知：Subsystem 本身不参与网络复制
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Subsystem 不是 Actor，没有 Replicated 属性               │
+│  它只是"本地逻辑管理器"                                     │
+│  要同步数据，必须借助 Actor（GameState、PlayerState 等）      │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 正确的数据流模式：
+
+```
+[Server]
+Subsystem（逻辑处理）→ 写入 GameState/Actor → 属性复制到客户端
+
+[Client]
+GameState RepNotify → 客户端 Subsystem 读取/缓存 → 刷新 UI
+```
+
+### DS 场景下各端是否需要 Subsystem？
+
+| Subsystem | 服务器 | 客户端 | 原因 |
+|-----------|--------|--------|------|
+| 任务系统 | ✅ 管理权威数据 | ✅ 读取/显示任务UI | 两端都需要，但职责不同 |
+| 音频管理 | ❌ DS 不需要声音 | ✅ 只在客户端 | 专服没有声卡 |
+| 反作弊系统 | ✅ 只在服务器 | ❌ | 客户端不应知道反作弊逻辑 |
+| 道具配置管理 | ✅ 需要查表 | ✅ 需要查表显示 | 两边都需要 |
+| 输入映射管理 | ❌ DS 无输入 | ✅ 只在客户端 | 专服没有玩家输入 |
+| AI管理器 | ✅ 只在服务器 | ❌ | AI决策只在服务器跑 |
+
+### 关键结论：
+
+> **Subsystem 默认在所有端都创建。只有明确知道某一端不需要时，才用 `ShouldCreateSubsystem` 限制。**
+
+- **只在服务器**：权威逻辑（反作弊、AI 决策、匹配）
+- **只在客户端**：表现层逻辑（音频、输入、特效管理）
+- **两端都有**：大部分游戏业务系统（任务、道具、对话等），只是各端处理的逻辑不同
+
+### 双端 Subsystem 内部分流模式：
+
+```cpp
+void UQuestSubsystem::CompleteQuest(int32 QuestID)
+{
+    if (GetWorld()->GetNetMode() < NM_Client)  // Server 或 ListenServer
+    {
+        // 服务器：修改权威数据，写入 GameState
+        AuthoritativeCompleteQuest(QuestID);
+    }
+    else
+    {
+        // 客户端：发送请求给服务器（通过 PlayerController RPC）
+        RequestCompleteQuest(QuestID);
+    }
+}
+```
+
+### 条件创建示例：
+
+```cpp
+bool UAudioSubsystem::ShouldCreateSubsystem(UObject* Outer) const
+{
+    UWorld* World = Cast<UWorld>(Outer);
+    if (!World) return false;
+    // 专用服务器不需要音频系统
+    return World->GetNetMode() != NM_DedicatedServer;
+}
+```
+
+## 六、初始化时序
+
+```
+Subsystem::Initialize()  →  Actor Spawn  →  Actor::BeginPlay()
+```
+
+- 在 Actor::BeginPlay() 中可以安全访问 Subsystem
+- 如果 Subsystem 之间有依赖，在 `Initialize` 中通过 `Collection.InitializeDependency<UOtherSubsystem>()` 声明
+
+## 七、自测问题（已完成）
+
+- [x] WorldSubsystem 在关卡切换时会怎样？→ Deinitialize 销毁，新关卡重新 Initialize 创建
+- [x] 如果一个 Subsystem 依赖另一个 Subsystem 的初始化，怎么处理？→ `Collection.InitializeDependency<T>()`
+- [x] DS 场景下，Subsystem 在服务器和客户端各存在哪些？→ 取决于职责，用 ShouldCreateSubsystem 按 NetMode 控制
+- [x] 为什么体力系统不适合用 Subsystem？→ 体力属于单个角色的数据，应该用 Component 或 AttributeSet
 
 ---
 
