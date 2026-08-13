@@ -18,13 +18,17 @@ public class AFU_Adventure : ModuleRules
 			"StateTreeModule",
 			"GameplayStateTreeModule",
 			"UMG",
-			"Slate"
+			"Slate",
+			"GameplayAbilities",
+			"GameplayTags",
+			"GameplayTasks"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });
 
 		PublicIncludePaths.AddRange(new string[] {
 			"AFU_Adventure",
+			"AFU_Adventure/RPG",
 			"AFU_Adventure/Variant_Platforming",
 			"AFU_Adventure/Variant_Platforming/Animation",
 			"AFU_Adventure/Variant_Combat",

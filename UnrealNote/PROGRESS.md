@@ -17,7 +17,7 @@
 | 1.5 | PlayerState | ✅ | 2026-05-25 | 生命周期、数据归属、网络同步条件、修改权限、断线重连、观战系统 完成 |
 | 1.6 | Component 系统 | ✅ | 2026-05-30 | 继承层级、创建方式、生命周期时序、网络同步、RPC通道、通信模式 |
 | 1.7 | Subsystem | ✅ | 2026-05-30 | 四种类型、生命周期、网络同步模式、双端分流、ShouldCreateSubsystem条件创建 |
-| 1.8 | 实战练习（RPG核心框架搭建） | 🔄 | - | 在 AFU_Adventure 项目中落地所有 Gameplay 框架知识 |
+| 1.8 | 实战练习（RPG核心框架搭建） | 🔄 | - | Step 1-3 完成（10类骨架+移动+属性），Step 4 待做（战斗系统） |
 
 **阶段一验收：**
 - [ ] 能独立画出完整框架图
@@ -146,6 +146,19 @@
 - 下周计划：
   - 阶段一实战练习（休闲RPG）
   - 阶段一验收（框架图 + 自测问题）
+
+
+### Week 5（2026-06-07）— RPG框架实战 Step1-3
+- 学习内容：
+  - ✅ Step 1：10 个 C++ 类骨架创建（GameMode/GameState/PlayerController/CharacterBase/PlayerCharacter/EnemyCharacter/PlayerState/AttributeComponent/CombatComponent/QuestSubsystem）
+  - ✅ Step 2：第三人称移动 + 相机（SpringArm+Camera+EnhancedInput+走动/跑步切换）
+  - ✅ Step 3：属性系统完善（ApplyDamage/Heal 伤害公式、OnDeath 委托绑定、SelfDamage 调试命令）
+- 踩坑记录：
+  - 腾讯电脑管家实时扫描锁死 Intermediate 文件 → 添加排除文件夹
+  - DefaultEngine.ini 类路径写错（多了一个A前缀）→ 正确格式 /Script/ModuleName.ClassName(去A)
+  - UE5.6 IMC 界面变化，WASD 需用 Swizzle(YXZ) + Negate Modifier
+  - OnDeath 委托有参数但函数没匹配 → 签名同步为 OnDeath(AActor* Killer)
+- 下次：Step 4 战斗系统（攻击 Montage + AnimNotify + RPC + Multicast）
 
 ---
 
